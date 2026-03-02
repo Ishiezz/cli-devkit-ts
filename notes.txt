@@ -1,0 +1,25 @@
+git-mycli-prompt
+commit-greet-command
+
+commander is here library
+-y for default values
+-D for dependencies
+ts-node for node using ts
+nodemon for autommatically restarting when made changes
+type is node
+npx tsc -init for making index.ts initialization
+npx tsc for transpiling ts into js
+switching bw node version. nvm use 20
+before that nvm install 20
+
+now commander is exporting everything and we need just Command, therefore {Command} curly braces
+fo accessing smthng in class, we need to make object first. const c1=new Car then c1.method
+whenevr we are accessing varaible in command line, we use angular bracket
+action always accept a callback fn
+theres always only one parse, no matter how much command we make
+shebang operator(!)- do auto completion after writing anything
+mycli greet isha will throw error,because that doesnt know the env we are using
+mycli greet isha wont know env we have so we use ! to let that know (by auto)
+therefor ! path env path
+#!/usr/bin/env node (node is env we are using)
+
