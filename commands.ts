@@ -298,3 +298,105 @@ export class AgeCommand extends BaseCommand {
     }
 }
 
+export class DiceCommand extends BaseCommand {
+    constructor() {
+        super("dice", "Roll a dice (default 6 sides)", "[sides]", [
+            { flags: "-c, --count <n>", description: "Number of dice to roll", defaultValue: "1" },
+        ]);
+    }
+
+    validate(sides: string): boolean {
+        if (sides && (isNaN(Number(sides)) || Number(sides) < 2)) {
+            this.error("Sides must be a number ≥ 2.");
+            return false;
+        }
+        return true;
+    }
+
+    execute(sides: string, options: { count: string }): void {
+        if (!this.validate(sides)) return;
+        const s = Number(sides) || 6;
+        const count = Math.min(Number(options.count) || 1, 20);
+
+        const results: number[] = [];
+        for (let i = 0; i < count; i++) {
+            results.push(Math.floor(Math.random() * s) + 1);
+        }
+
+        console.log();
+        console.log(chalk.bold.white(`  🎲 Rolling ${count} × d${s}...`));
+        console.log(`  Results: ${results.map((r) => chalk.bold.magenta(String(r))).join("  ")}`);
+        if (count > 1) {
+            console.log(`  Total:   ${chalk.green.bold(String(results.reduce((a, b) => a + b, 0)))}`);
+        }
+        console.log();
+    }
+}
+
+export class FlipCommand extends BaseCommand {
+    constructor() {
+        super("flip", "Flip a coin — Heads or Tails?");
+    }
+
+    execute(): void {
+        const result = Math.random() < 0.5 ? "Heads" : "Tails";
+        const emoji = result === "Heads" ? "👑" : "🪙";
+
+        console.log();
+        console.log(chalk.bold.white("  🪙 Coin Flip"));
+        console.log(`  ${emoji}  ${chalk.bold.yellow(result)}!`);
+        console.log();
+    }
+}
+
+export class EncodeCommand extends BaseCommand {
+    constructor() {
+        super("encode", "Base64 encode a string", "<text>");
+    }
+
+    validate(text: string): boolean {
+        if (!text || !text.trim()) {
+            this.error("Please provide text to encode.");
+            return false;
+        }
+        return true;
+    }
+
+    execute(text: string): void {
+        if (!this.validate(text)) return;
+        const encoded = Buffer.from(text).toString("base64");
+        console.log();
+        console.log(chalk.bold.white("  🔒 Base64 Encode"));
+        console.log(`  Input:   ${chalk.cyan(text)}`);
+        console.log(`  Encoded: ${chalk.green.bold(encoded)}`);
+        console.log();
+    }
+}
+
+export class DecodeCommand extends BaseCommand {
+    constructor() {
+        super("decode", "Base64 decode a string", "<text>");
+    }
+
+    validate(text: string): boolean {
+        if (!text || !text.trim()) {
+            this.error("Please provide text to decode.");
+            return false;
+        }
+        return true;
+    }
+
+    execute(text: string): void {
+        if (!this.validate(text)) return;
+        try {
+            const decoded = Buffer.from(text, "base64").toString("utf-8");
+            console.log();
+            console.log(chalk.bold.white("  🔓 Base64 Decode"));
+            console.log(`  Input:   ${chalk.cyan(text)}`);
+            console.log(`  Decoded: ${chalk.green.bold(decoded)}`);
+            console.log();
+        } catch {
+            this.error("Invalid Base64 string.");
+        }
+    }
+}
