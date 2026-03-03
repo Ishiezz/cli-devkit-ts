@@ -100,3 +100,42 @@ export class JokeCommand extends BaseCommand {
     }
 }
 
+export class PasswordCommand extends BaseCommand {
+    constructor() {
+        super("password", "Generate a secure random password", "[length]", [
+            { flags: "--no-symbols", description: "Exclude special characters" },
+            { flags: "--no-numbers", description: "Exclude numbers" },
+        ]);
+    }
+
+    validate(length: string): boolean {
+        const n = Number(length);
+        if (length && (isNaN(n) || n < 4 || n > 128)) {
+            this.error("Length must be a number between 4 and 128.");
+            return false;
+        }
+        return true;
+    }
+
+    execute(length: string, options: any): void {
+        if (!this.validate(length)) return;
+        const len = Number(length) || 16;
+
+        let chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        if (options.numbers !== false) chars += "0123456789";
+        if (options.symbols !== false) chars += "!@#$%^&*_+-=?";
+
+        let pw = "";
+        const bytes = crypto.randomBytes(len);
+        for (let i = 0; i < len; i++) {
+            pw += chars[bytes[i] % chars.length];
+        }
+
+        console.log();
+        console.log(chalk.bold.white("  🔐 Generated Password:"));
+        console.log(`  ${chalk.green.bold(pw)}`);
+        console.log(chalk.gray(`  Length: ${len} characters`));
+        console.log();
+    }
+}
+
