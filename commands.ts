@@ -208,3 +208,93 @@ export class ColorCommand extends BaseCommand {
     }
 }
 
+export class CountdownCommand extends BaseCommand {
+    constructor() {
+        super("countdown", "Start a countdown timer", "<seconds>");
+    }
+
+    validate(seconds: string): boolean {
+        const n = Number(seconds);
+        if (isNaN(n) || n <= 0 || n > 3600) {
+            this.error("Please provide a number between 1 and 3600.");
+            return false;
+        }
+        return true;
+    }
+
+    async execute(seconds: string): Promise<void> {
+        if (!this.validate(seconds)) return;
+        let remaining = Number(seconds);
+
+        this.info(`Starting ${chalk.bold(seconds)}s countdown...`);
+        console.log();
+
+        while (remaining > 0) {
+            const mins = Math.floor(remaining / 60);
+            const secs = remaining % 60;
+            const display = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+
+            process.stdout.write(chalk.bold.yellow(`\r  ⏳  ${display}  `));
+            await this.sleep(1000);
+            remaining--;
+        }
+
+        process.stdout.write(chalk.bold.green(`\r  🎉  00:00  — Time's up!          \n`));
+        console.log();
+    }
+
+    private sleep(ms: number): Promise<void> {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+}
+
+export class AgeCommand extends BaseCommand {
+    constructor() {
+        super("age", "Calculate exact age from a birthdate", "<YYYY-MM-DD>");
+    }
+
+    validate(date: string): boolean {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+            this.error("Date format must be YYYY-MM-DD (e.g. 2000-05-15).");
+            return false;
+        }
+        const d = new Date(date);
+        if (isNaN(d.getTime()) || d > new Date()) {
+            this.error("Please provide a valid past date.");
+            return false;
+        }
+        return true;
+    }
+
+    execute(date: string): void {
+        if (!this.validate(date)) return;
+
+        const birth = new Date(date);
+        const now = new Date();
+
+        let years = now.getFullYear() - birth.getFullYear();
+        let months = now.getMonth() - birth.getMonth();
+        let days = now.getDate() - birth.getDate();
+
+        if (days < 0) {
+            months--;
+            days += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+        }
+        if (months < 0) {
+            years--;
+            months += 12;
+        }
+
+        const totalDays = Math.floor((now.getTime() - birth.getTime()) / (1000 * 60 * 60 * 24));
+
+        console.log();
+        console.log(chalk.bold.white("  🎂 Age Calculator"));
+        this.divider();
+        console.log(`  📅  Birthdate:  ${chalk.cyan(date)}`);
+        console.log(`  🎈  Age:        ${chalk.green.bold(`${years} years, ${months} months, ${days} days`)}`);
+        console.log(`  📊  Total days: ${chalk.yellow(String(totalDays))}`);
+        this.divider();
+        console.log();
+    }
+}
+
