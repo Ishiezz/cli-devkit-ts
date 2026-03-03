@@ -139,3 +139,72 @@ export class PasswordCommand extends BaseCommand {
     }
 }
 
+export class HashCommand extends BaseCommand {
+    constructor() {
+        super("hash", "Hash text using md5, sha1, or sha256", "<text>", [
+            { flags: "-a, --algorithm <algo>", description: "Algorithm: md5 | sha1 | sha256", defaultValue: "sha256" },
+        ]);
+    }
+
+    validate(text: string): boolean {
+        if (!text || !text.trim()) {
+            this.error("Please provide text to hash.");
+            return false;
+        }
+        return true;
+    }
+
+    execute(text: string, options: { algorithm: string }): void {
+        if (!this.validate(text)) return;
+        const algo = options.algorithm || "sha256";
+        const valid = ["md5", "sha1", "sha256"];
+        if (!valid.includes(algo)) {
+            this.error(`Unsupported algorithm. Choose from: ${valid.join(", ")}`);
+            return;
+        }
+
+        const hash = crypto.createHash(algo).update(text).digest("hex");
+        console.log();
+        console.log(chalk.bold.white(`  #️⃣   Hash (${chalk.yellow(algo.toUpperCase())})`));
+        this.divider();
+        console.log(`  Input:  ${chalk.cyan(text)}`);
+        console.log(`  Hash:   ${chalk.green(hash)}`);
+        this.divider();
+        console.log();
+    }
+}
+
+export class ColorCommand extends BaseCommand {
+    constructor() {
+        super("color", "Preview a color from a hex code", "<hex>");
+    }
+
+    validate(hex: string): boolean {
+        const clean = hex.replace("#", "");
+        if (!/^[0-9a-fA-F]{6}$/.test(clean)) {
+            this.error("Please provide a valid 6-digit hex color (e.g. ff6347 or #ff6347).");
+            return false;
+        }
+        return true;
+    }
+
+    execute(hex: string): void {
+        if (!this.validate(hex)) return;
+        const clean = hex.replace("#", "");
+        const r = parseInt(clean.substring(0, 2), 16);
+        const g = parseInt(clean.substring(2, 4), 16);
+        const b = parseInt(clean.substring(4, 6), 16);
+
+        const swatch = chalk.bgRgb(r, g, b)("          ");
+
+        console.log();
+        console.log(chalk.bold.white("  🎨 Color Preview"));
+        this.divider();
+        console.log(`  Hex:   ${chalk.hex(clean).bold("#" + clean.toUpperCase())}`);
+        console.log(`  RGB:   ${chalk.white(`(${r}, ${g}, ${b})`)}`);
+        console.log(`  Swatch: ${swatch} ${swatch} ${swatch}`);
+        this.divider();
+        console.log();
+    }
+}
+
