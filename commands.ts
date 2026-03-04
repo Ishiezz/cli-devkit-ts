@@ -78,7 +78,7 @@ export class JokeCommand extends BaseCommand {
     private svc = new JokeService();
 
     constructor() {
-        super("joke", "Get a random programming joke 😂");
+        super("joke", "Get a random programming joke 🤣");
     }
 
     async execute(): Promise<void> {
@@ -87,10 +87,10 @@ export class JokeCommand extends BaseCommand {
             const j = await this.svc.fetchJoke();
             console.log();
             if (j.type === "single") {
-                console.log(chalk.white(`  😂  ${j.joke}`));
+                console.log(chalk.white(`  🤣  ${j.joke}`));
             } else {
                 console.log(chalk.white(`  🤔  ${j.setup}`));
-                console.log(chalk.green.bold(`  😂  ${j.delivery}`));
+                console.log(chalk.green.bold(`  🤣  ${j.delivery}`));
             }
             console.log(chalk.gray(`  [${j.category}]`));
             console.log();
