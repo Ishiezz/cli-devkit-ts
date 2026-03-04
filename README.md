@@ -179,5 +179,4 @@ cli-devkit-ts/
 
 ## 👩‍💻 Author
 
-**Isha Singh**  
-
+**Isha Singh**
